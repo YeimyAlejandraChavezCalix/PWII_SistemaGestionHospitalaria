@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"
+                                                           xmlns:h="jakarta.faces.html"
+                                                           xmlns:f="jakarta.faces.core"
+                                                           xmlns:p="http://primefaces.org/ui"><h:head>
+    <title>Especialidades - Sistema de Gestión Hospitalaria</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+
+<h:body>
+
+    <div class="app-container">
+
+        <nav class="navbar">
+
+            <div class="navbar-brand">
+                <h2>🏥 Hospital</h2>
+            </div>
+
+            <div class="navbar-menu">
+
+                <h:link outcome="dashboard" value="Inicio"/>
+                <h:link outcome="pacientes" value="Pacientes"/>
+                <h:link outcome="doctores" value="Doctores"/>
+                <h:link outcome="especialidades" value="Especialidades"/>
+                <h:link outcome="citas" value="Citas"/>
+                <h:link outcome="consultas" value="Consultas"/>
+                <h:link outcome="usuarios" value="Usuarios"/>
+
+                <h:form style="display:inline">
+                    <p:commandLink
+                            action="#{loginBean.cerrarSesion}"
+                            value="Cerrar Sesión"
+                            immediate="true"/>
+                </h:form>
+
+            </div>
+
+        </nav>
+
+
+        <main class="main-content">
+
+            <h1>Gestión de Especialidades</h1>
+
+
+            <h:form id="formEspecialidades">
+
+                <p:messages
+                        id="messages"
+                        showDetail="false"
+                        closable="true"/>
+
+
+                <p:commandButton
+                        value="Nueva Especialidad"
+                        icon="fa fa-plus"
+                        action="#{especialidadBean.prepararNuevaEspecialidad()}"
+                        onclick="PF('dlgEspecialidad').show();"
+                        process="@this"
+                        update="@none"/>
+
+
+                <p:dataTable
+                        id="tablaEspecialidades"
+                        value="#{especialidadBean.especialidades}"
+                        var="especialidad"
+                        paginator="true"
+                        rows="10"
+                        styleClass="datatable"
+                        style="margin-top: 20px;">
+
+                    <p:column
+                            headerText="Nombre"
+                            filterBy="#{especialidad.nombre}"
+                            sortBy="#{especialidad.nombre}">
+
+                        <h:outputText value="#{especialidad.nombre}"/>
+
+                    </p:column>
+
+
+                    <p:column
+                            headerText="Descripción"
+                            style="width:400px;">
+
+                        <h:outputText value="#{especialidad.descripcion}"/>
+
+                    </p:column>
+
+
+                    <p:column
+                            headerText="Estado"
+                            style="text-align:center;">
+
+                        <h:outputText
+                                value="#{especialidad.activo ? 'Activo' : 'Inactivo'}"/>
+
+                    </p:column>
+
+
+                    <p:column
+                            headerText="Acciones"
+                            style="text-align:center; width:150px;">
+
+                        <p:commandButton
+                                value="Editar"
+                                icon="fa fa-edit"
+                                update="@form"
+                                process="@this"
+                                action="#{especialidadBean.prepararEdicionEspecialidad(especialidad)}"
+                                onclick="PF('dlgEspecialidad').show();"
+                                style="margin: 3px 0;"/>
+
+
+                        <p:commandButton
+                                value="Desactivar"
+                                icon="fa fa-trash"
+                                update="@form"
+                                process="@this"
+                                action="#{especialidadBean.desactivarEspecialidad(especialidad)}"
+                                style="margin-left:5px;"/>
+
+                    </p:column>
+
+                </p:dataTable>
+
+            </h:form>
+
+
+            <!-- DIÁLOGO CREAR / EDITAR ESPECIALIDAD -->
+
+            <p:dialog
+                    header="Especialidad"
+                    widgetVar="dlgEspecialidad"
+                    modal="true"
+                    showEffect="fade"
+                    hideEffect="fade"
+                    resizable="false">
+
+                <h:form id="formEspecialidadDialog">
+
+                    <p:panelGrid columns="2" cellpadding="10">
+
+                        <p:outputLabel
+                                for="nombre"
+                                value="Nombre:"/>
+
+                        <p:inputText
+                                id="nombre"
+                                value="#{especialidadBean.especialidad.nombre}"
+                                required="true"
+                                requiredMessage="Nombre requerido"
+                                placeholder="Ingrese nombre"/>
+
+
+                        <p:outputLabel
+                                for="descripcion"
+                                value="Descripción:"/>
+
+                        <p:inputTextarea
+                                id="descripcion"
+                                value="#{especialidadBean.especialidad.descripcion}"
+                                rows="4"
+                                placeholder="Ingrese descripción"/>
+
+                    </p:panelGrid>
+
+
+                    <p:commandButton
+                            value="Guardar"
+                            action="#{especialidadBean.guardarEspecialidad()}"
+                            update=":formEspecialidades:tablaEspecialidades :formEspecialidades:messages"
+                            process="@form"
+                            onclick="PF('dlgEspecialidad').hide();"/>
+
+
+                    <p:commandButton
+                            value="Cancelar"
+                            onclick="PF('dlgEspecialidad').hide();"
+                            type="button"
+                            style="margin-left:10px;"/>
+
+                </h:form>
+
+            </p:dialog>
+
+        </main>
+
+    </div>
+
+</h:body>
+
+</html>

@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Pacientes - Sistema de Gestión Hospitalaria</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+
+<h:body>
+    <div class="app-container">
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h2>🏥 Hospital</h2>
+            </div>
+
+            <div class="navbar-menu">
+                <h:link outcome="dashboard" value="Inicio"/>
+                <h:link outcome="pacientes" value="Pacientes"/>
+                <h:link outcome="doctores" value="Doctores"/>
+                <h:link outcome="especialidades" value="Especialidades"/>
+                <h:link outcome="citas" value="Citas"/>
+                <h:link outcome="consultas" value="Consultas"/>
+                <h:link outcome="usuarios" value="Usuarios"/>
+
+                <h:form style="display:inline">
+                    <p:commandLink
+                            action="#{loginBean.cerrarSesion}"
+                            value="Cerrar Sesión"
+                            immediate="true"/>
+                </h:form>
+            </div>
+        </nav>
+
+        <main class="main-content">
+
+            <h1>Gestión de Pacientes</h1>
+
+            <!-- FORMULARIO PRINCIPAL -->
+            <h:form id="formPacientes">
+
+                <p:messages
+                        id="messages"
+                        showDetail="false"
+                        closable="true"/>
+
+                <p:commandButton
+                        value="Nuevo Paciente"
+                        icon="fa fa-plus"
+                        onclick="PF('dlgPaciente').show();"
+                        process="@this"
+                        update="@none"/>
+
+                <!-- DATATABLE -->
+                <p:dataTable
+                        id="tablaPacientes"
+                        value="#{pacienteBean.pacientes}"
+                        var="paciente"
+                        paginator="true"
+                        rows="10"
+                        paginatorPosition="bottom"
+                        styleClass="datatable"
+                        style="margin-top: 20px;">
+
+                    <p:column
+                            headerText="Nombre"
+                            filterBy="#{paciente.nombre}"
+                            sortBy="#{paciente.nombre}">
+                        <h:outputText value="#{paciente.nombre}"/>
+                    </p:column>
+
+                    <p:column
+                            headerText="Apellido"
+                            filterBy="#{paciente.apellido}"
+                            sortBy="#{paciente.apellido}">
+                        <h:outputText value="#{paciente.apellido}"/>
+                    </p:column>
+
+                    <p:column headerText="Identidad">
+                        <h:outputText value="#{paciente.identidad}"/>
+                    </p:column>
+
+                    <p:column headerText="Teléfono">
+                        <h:outputText value="#{paciente.telefono}"/>
+                    </p:column>
+
+                    <p:column
+                            headerText="Acciones"
+                            style="text-align:center; width:150px;">
+
+                        <!-- EDITAR -->
+                        <p:commandButton
+                                icon="fa fa-edit"
+                                value="Editar"
+                                update="@form"
+                                process="@this"
+                                action="#{pacienteBean.prepararEdicionPaciente(paciente)}"
+                                onclick="PF('dlgPaciente').show();"
+                                style="margin: 3px 0;"/>
+
+                        <!-- ELIMINAR -->
+                        <p:commandButton
+                                icon="fa fa-trash"
+                                value="Desactivar"
+                                update=":formPacientes:tablaPacientes :formPacientes:messages"
+                                process="@this"
+                                action="#{pacienteBean.desactivarPaciente(paciente)}"
+                                style="margin-left:5px;"/>
+
+                    </p:column>
+
+                </p:dataTable>
+
+            </h:form>
+
+
+            <!-- DIÁLOGO CREAR / EDITAR PACIENTE -->
+            <p:dialog
+                    header="Paciente"
+                    widgetVar="dlgPaciente"
+                    modal="true"
+                    showEffect="fade"
+                    hideEffect="fade"
+                    resizable="false">
+
+                <h:form id="formDialogPaciente">
+
+                    <p:panelGrid columns="2" cellpadding="10">
+
+                        <!-- NOMBRE -->
+                        <p:outputLabel
+                                for="nombre"
+                                value="Nombre:"/>
+
+                        <p:inputText
+                                id="nombre"
+                                value="#{pacienteBean.paciente.nombre}"
+                                required="true"
+                                requiredMessage="Nombre requerido"
+                                placeholder="Ingrese nombre"/>
+
+
+                        <!-- APELLIDO -->
+                        <p:outputLabel
+                                for="apellido"
+                                value="Apellido:"/>
+
+                        <p:inputText
+                                id="apellido"
+                                value="#{pacienteBean.paciente.apellido}"
+                                required="true"
+                                requiredMessage="Apellido requerido"
+                                placeholder="Ingrese apellido"/>
+
+
+                        <!-- IDENTIDAD -->
+                        <p:outputLabel
+                                for="identidad"
+                                value="Identidad:"/>
+
+                        <p:inputText
+                                id="identidad"
+                                value="#{pacienteBean.paciente.identidad}"
+                                required="true"
+                                requiredMessage="Identidad requerida"
+                                placeholder="Ingrese identidad"/>
+
+
+                        <!-- FECHA DE NACIMIENTO -->
+                        <p:outputLabel
+                                for="fechaNac"
+                                value="Fecha de Nacimiento:"/>
+
+                        <p:calendar
+                                id="fechaNac"
+                                value="#{pacienteBean.paciente.fechaNacimiento}"
+                                pattern="dd/MM/yyyy"
+                                showButtonPanel="true"/>
+
+
+                        <!-- SEXO -->
+                        <p:outputLabel
+                                for="sexo"
+                                value="Sexo:"/>
+
+                        <p:selectOneMenu
+                                id="sexo"
+                                value="#{pacienteBean.paciente.sexo}">
+
+                            <f:selectItem
+                                    itemLabel="Seleccione sexo"
+                                    itemValue=""/>
+
+                            <f:selectItem
+                                    itemLabel="Masculino"
+                                    itemValue="M"/>
+
+                            <f:selectItem
+                                    itemLabel="Femenino"
+                                    itemValue="F"/>
+
+                        </p:selectOneMenu>
+
+
+                        <!-- TELÉFONO -->
+                        <p:outputLabel
+                                for="telefono"
+                                value="Teléfono:"/>
+
+                        <p:inputText
+                                id="telefono"
+                                value="#{pacienteBean.paciente.telefono}"
+                                placeholder="Ingrese teléfono"/>
+
+
+                        <!-- CORREO -->
+                        <p:outputLabel
+                                for="correo"
+                                value="Correo:"/>
+
+                        <p:inputText
+                                id="correo"
+                                value="#{pacienteBean.paciente.correo}"
+                                type="email"
+                                placeholder="Ingrese correo"/>
+
+
+                        <!-- DIRECCIÓN -->
+                        <p:outputLabel
+                                for="direccion"
+                                value="Dirección:"/>
+
+                        <p:inputTextarea
+                                id="direccion"
+                                value="#{pacienteBean.paciente.direccion}"
+                                rows="3"
+                                placeholder="Ingrese dirección"/>
+
+                    </p:panelGrid>
+
+
+                    <!-- GUARDAR -->
+                    <p:commandButton
+                            value="Guardar"
+                            action="#{pacienteBean.guardarPaciente()}"
+                            update=":formPacientes:tablaPacientes :formPacientes:messages"
+                            process="@form"
+                            onclick="PF('dlgPaciente').hide();"/>
+
+
+                    <!-- CANCELAR -->
+                    <p:commandButton
+                            value="Cancelar"
+                            onclick="PF('dlgPaciente').hide();"
+                            type="button"
+                            style="margin-left:10px;"/>
+
+                </h:form>
+
+            </p:dialog>
+
+        </main>
+    </div>
+</h:body>
+
+</html>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Dashboard - Sistema de Gestión Hospitalaria</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+
+<h:body>
+    <div class="app-container">
+
+        <!-- MENÚ -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h2>🏥 Hospital</h2>
+            </div>
+
+            <div class="navbar-menu">
+                <h:link outcome="pacientes" value="Pacientes"/>
+                <h:link outcome="doctores" value="Doctores"/>
+                <h:link outcome="especialidades" value="Especialidades"/>
+                <h:link outcome="citas" value="Citas"/>
+                <h:link outcome="consultas" value="Consultas"/>
+                <h:link outcome="usuarios" value="Usuarios"/>
+
+                <h:form style="display:inline">
+                    <p:commandLink
+                            action="#{loginBean.cerrarSesion}"
+                            value="Cerrar Sesión"
+                            immediate="true"/>
+                </h:form>
+            </div>
+        </nav>
+
+        <!-- CONTENIDO -->
+        <main class="main-content">
+
+            <h1>Dashboard del Hospital</h1>
+
+            <h:form id="formDashboard">
+                <p:messages
+                        id="messages"
+                        showDetail="false"
+                        closable="true"/>
+
+                <!-- TARJETAS ESTADÍSTICAS -->
+                <div class="cards-container">
+
+                    <div class="card">
+                        <div class="card-icon">👥</div>
+                        <div class="card-content">
+                            <h3>Pacientes</h3>
+                            <p class="card-number">
+                                #{dashboardBean.totalPacientes}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">👨‍⚕️</div>
+                        <div class="card-content">
+                            <h3>Doctores</h3>
+                            <p class="card-number">
+                                #{dashboardBean.totalDoctores}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">📅</div>
+                        <div class="card-content">
+                            <h3>Citas</h3>
+                            <p class="card-number">
+                                #{dashboardBean.totalCitas}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">⏰</div>
+                        <div class="card-content">
+                            <h3>Citas Pendientes</h3>
+                            <p class="card-number">
+                                #{dashboardBean.citasPendientes}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">📋</div>
+                        <div class="card-content">
+                            <h3>Consultas</h3>
+                            <p class="card-number">
+                                #{dashboardBean.totalConsultas}
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- CITAS POR ESTADO -->
+                <div class="charts-container">
+
+                    <div class="chart-box">
+
+                        <h3>Citas por Estado</h3>
+
+                        <p:dataTable
+                                value="#{dashboardBean.estadisticasCitasPorEstado.entrySet().toArray()}"
+                                var="estado"
+                                styleClass="datatable"
+                                style="margin-top:20px;">
+
+                            <p:column headerText="Estado">
+                                <h:outputText value="#{estado.key}"/>
+                            </p:column>
+
+                            <p:column headerText="Cantidad"
+                                      style="text-align:center;">
+
+                                <h:outputText
+                                        value="#{estado.value}"
+                                        style="font-weight:bold;"/>
+
+                            </p:column>
+
+                        </p:dataTable>
+
+                    </div>
+
+                </div>
+
+            </h:form>
+
+        </main>
+
+    </div>
+</h:body>
+
+</html>

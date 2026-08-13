@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"
+                                                           xmlns:h="jakarta.faces.html"
+                                                           xmlns:f="jakarta.faces.core"
+                                                           xmlns:p="http://primefaces.org/ui"><h:head>
+    <title>Usuarios - Sistema de Gestión Hospitalaria</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+
+<h:body>
+
+    <div class="app-container">
+
+        <nav class="navbar">
+
+            <div class="navbar-brand">
+                <h2>🏥 Hospital</h2>
+            </div>
+
+            <div class="navbar-menu">
+
+                <h:link outcome="dashboard" value="Inicio"/>
+                <h:link outcome="pacientes" value="Pacientes"/>
+                <h:link outcome="doctores" value="Doctores"/>
+                <h:link outcome="especialidades" value="Especialidades"/>
+                <h:link outcome="citas" value="Citas"/>
+                <h:link outcome="consultas" value="Consultas"/>
+                <h:link outcome="usuarios" value="Usuarios"/>
+
+                <h:form style="display:inline">
+                    <p:commandLink
+                            action="#{loginBean.cerrarSesion}"
+                            value="Cerrar Sesión"
+                            immediate="true"/>
+                </h:form>
+
+            </div>
+
+        </nav>
+
+
+        <main class="main-content">
+
+            <h1>Gestión de Usuarios</h1>
+
+
+            <!-- FORMULARIO PRINCIPAL -->
+
+            <h:form id="formUsuarios">
+
+                <p:messages
+                        id="messages"
+                        showDetail="false"
+                        closable="true"/>
+
+
+                <p:commandButton
+                        value="Nuevo Usuario"
+                        icon="fa fa-plus"
+                        action="#{usuarioBean.prepararNuevoUsuario()}"
+                        onclick="PF('dlgUsuario').show();"
+                        process="@this"
+                        update="@none"/>
+
+
+                <!-- TABLA DE USUARIOS -->
+
+                <p:dataTable
+                        id="tablaUsuarios"
+                        value="#{usuarioBean.usuarios}"
+                        var="usuario"
+                        paginator="true"
+                        rows="10"
+                        styleClass="datatable"
+                        style="margin-top:20px;">
+
+
+                    <p:column
+                            headerText="Usuario"
+                            filterBy="#{usuario.usuario}"
+                            sortBy="#{usuario.usuario}">
+
+                        <h:outputText value="#{usuario.usuario}"/>
+
+                    </p:column>
+
+
+                    <p:column headerText="Nombre">
+
+                        <h:outputText value="#{usuario.nombre}"/>
+
+                    </p:column>
+
+
+                    <p:column headerText="Correo">
+
+                        <h:outputText value="#{usuario.correo}"/>
+
+                    </p:column>
+
+
+                    <p:column headerText="Rol">
+
+                        <h:outputText value="#{usuario.rol.nombre}"/>
+
+                    </p:column>
+
+
+                    <p:column
+                            headerText="Estado"
+                            style="text-align:center;">
+
+                        <h:outputText
+                                value="#{usuario.activo ? 'Activo' : 'Inactivo'}"/>
+
+                    </p:column>
+
+
+                    <p:column
+                            headerText="Acciones"
+                            style="text-align:center; width:150px;">
+
+                        <!-- EDITAR -->
+
+                        <p:commandButton
+                                icon="fa fa-edit"
+                                value="Editar"
+                                process="@this"
+                                update="@form"
+                                action="#{usuarioBean.prepararEdicionUsuario(usuario)}"
+                                onclick="PF('dlgUsuario').show();"
+                                style="margin: 3px 0;"/>
+
+
+                        <!-- DESACTIVAR -->
+
+                        <p:commandButton
+                                icon="fa fa-trash"
+                                value="Desactivar"
+                                process="@this"
+                                update=":formUsuarios:tablaUsuarios :formUsuarios:messages"
+                                action="#{usuarioBean.desactivarUsuario(usuario)}"
+                                style="margin-left:5px;"/>
+
+                    </p:column>
+
+                </p:dataTable>
+
+            </h:form>
+
+
+            <!-- ================================================= -->
+            <!-- DIÁLOGO CREAR / EDITAR USUARIO                  -->
+            <!-- ================================================= -->
+
+            <p:dialog
+                    header="Usuario"
+                    widgetVar="dlgUsuario"
+                    modal="true"
+                    showEffect="fade"
+                    hideEffect="fade"
+                    resizable="false">
+
+                <h:form id="formDialogUsuario">
+
+                    <p:panelGrid
+                            columns="2"
+                            cellpadding="10">
+
+
+                        <!-- NOMBRE -->
+
+                        <p:outputLabel
+                                for="nombre"
+                                value="Nombre:"/>
+
+                        <p:inputText
+                                id="nombre"
+                                value="#{usuarioBean.usuario.nombre}"
+                                required="true"
+                                requiredMessage="Nombre requerido"
+                                placeholder="Ingrese nombre"/>
+
+
+                        <!-- USUARIO -->
+
+                        <p:outputLabel
+                                for="usuario"
+                                value="Usuario:"/>
+
+                        <p:inputText
+                                id="usuario"
+                                value="#{usuarioBean.usuario.usuario}"
+                                required="true"
+                                requiredMessage="Usuario requerido"
+                                placeholder="Ingrese usuario"/>
+
+
+                        <!-- CORREO -->
+
+                        <p:outputLabel
+                                for="correo"
+                                value="Correo:"/>
+
+                        <p:inputText
+                                id="correo"
+                                value="#{usuarioBean.usuario.correo}"
+                                type="email"
+                                placeholder="Ingrese correo"/>
+
+
+                        <!-- CONTRASEÑA -->
+
+                        <p:outputLabel
+                                for="password"
+                                value="Contraseña:"/>
+
+                        <p:password
+                                id="password"
+                                value="#{usuarioBean.usuario.password}"
+                                required="true"
+                                requiredMessage="Contraseña requerida"
+                                placeholder="Ingrese contraseña"/>
+
+
+                        <!-- ROL -->
+
+                        <p:outputLabel
+                                for="rol"
+                                value="Rol:"/>
+
+                        <p:selectOneMenu
+                                id="rol"
+                                value="#{usuarioBean.usuario.idRol}"
+                                required="true"
+                                requiredMessage="Rol requerido">
+
+                            <f:selectItem
+                                    itemLabel="Seleccione rol"
+                                    itemValue=""/>
+
+                            <f:selectItem
+                                    itemLabel="ADMIN"
+                                    itemValue="1"/>
+
+                            <f:selectItem
+                                    itemLabel="USUARIO"
+                                    itemValue="2"/>
+
+                        </p:selectOneMenu>
+
+                    </p:panelGrid>
+
+
+                    <!-- GUARDAR -->
+
+                    <p:commandButton
+                            value="Guardar"
+                            action="#{usuarioBean.guardarUsuario()}"
+                            process="@form"
+                            update=":formUsuarios:tablaUsuarios :formUsuarios:messages"
+                            onclick="PF('dlgUsuario').hide();"/>
+
+
+                    <!-- CANCELAR -->
+
+                    <p:commandButton
+                            value="Cancelar"
+                            type="button"
+                            onclick="PF('dlgUsuario').hide();"
+                            style="margin-left:10px;"/>
+
+                </h:form>
+
+            </p:dialog>
+
+        </main>
+
+    </div>
+
+</h:body>
+
+</html>

@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Consultas - Sistema de Gestión Hospitalaria</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+
+<h:body>
+    <div class="app-container">
+
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h2>🏥 Hospital</h2>
+            </div>
+
+            <div class="navbar-menu">
+                <h:link outcome="dashboard" value="Inicio"/>
+                <h:link outcome="pacientes" value="Pacientes"/>
+                <h:link outcome="doctores" value="Doctores"/>
+                <h:link outcome="especialidades" value="Especialidades"/>
+                <h:link outcome="citas" value="Citas"/>
+                <h:link outcome="consultas" value="Consultas"/>
+                <h:link outcome="usuarios" value="Usuarios"/>
+
+                <h:form style="display:inline">
+                    <p:commandLink
+                            action="#{loginBean.cerrarSesion}"
+                            value="Cerrar Sesión"
+                            immediate="true"/>
+                </h:form>
+            </div>
+        </nav>
+
+        <main class="main-content">
+
+            <h1>Gestión de Consultas Médicas</h1>
+
+            <!-- FORMULARIO PRINCIPAL -->
+            <h:form id="formConsultas">
+
+                <p:messages
+                        id="messages"
+                        showDetail="false"
+                        closable="true"/>
+
+                <p:commandButton
+                        value="Nueva Consulta"
+                        icon="fa fa-plus"
+                        action="#{consultaBean.prepararNuevaConsulta()}"
+                        onclick="PF('dlgConsulta').show();"
+                        process="@this"
+                        update="@none"/>
+
+                <!-- TABLA DE CONSULTAS -->
+                <p:dataTable
+                        id="tablaConsultas"
+                        value="#{consultaBean.consultas}"
+                        var="consulta"
+                        paginator="true"
+                        rows="10"
+                        styleClass="datatable"
+                        style="margin-top:20px;">
+
+                    <p:column headerText="Cita ID">
+                        <h:outputText value="#{consulta.idCita}"/>
+                    </p:column>
+
+                    <p:column headerText="Diagnóstico">
+                        <h:outputText value="#{consulta.diagnostico}"/>
+                    </p:column>
+
+                    <p:column headerText="Fecha Consulta">
+                        <h:outputText value="#{consulta.fechaConsulta}"/>
+                    </p:column>
+
+                    <p:column
+                            headerText="Acciones"
+                            style="text-align:center; width:150px;">
+
+                        <!-- EDITAR -->
+                        <p:commandButton
+                                icon="fa fa-edit"
+                                value="Editar"
+                                process="@this"
+                                update="@form"
+                                action="#{consultaBean.prepararEdicionConsulta(consulta)}"
+                                onclick="PF('dlgConsulta').show();"
+                                style="margin: 3px 0;"/>
+
+                        <!-- DESACTIVAR -->
+                        <p:commandButton
+                                icon="fa fa-trash"
+                                value="Desactivar"
+                                process="@this"
+                                update=":formConsultas:tablaConsultas :formConsultas:messages"
+                                action="#{consultaBean.desactivarConsulta(consulta)}"
+                                style="margin-left:5px;"/>
+
+                    </p:column>
+
+                </p:dataTable>
+
+            </h:form>
+
+
+            <!-- ================================================= -->
+            <!-- DIÁLOGO CREAR / EDITAR CONSULTA                 -->
+            <!-- ================================================= -->
+
+            <p:dialog
+                    header="Consulta Médica"
+                    widgetVar="dlgConsulta"
+                    modal="true"
+                    showEffect="fade"
+                    hideEffect="fade"
+                    resizable="false">
+
+                <h:form id="formDialogConsulta">
+
+                    <p:panelGrid
+                            columns="2"
+                            cellpadding="10">
+
+                        <!-- CITA -->
+                        <p:outputLabel
+                                for="cita"
+                                value="Cita:"/>
+
+                        <p:selectOneMenu
+                                id="cita"
+                                value="#{consultaBean.consulta.idCita}"
+                                required="true"
+                                requiredMessage="Cita requerida">
+
+                            <f:selectItem
+                                    itemLabel="Seleccione cita"
+                                    itemValue=""/>
+
+                            <f:selectItems
+                                    value="#{consultaBean.citas}"
+                                    var="cit"
+                                    itemLabel="Cita ID: #{cit.id}"
+                                    itemValue="#{cit.id}"/>
+
+                        </p:selectOneMenu>
+
+
+                        <!-- DIAGNÓSTICO -->
+                        <p:outputLabel
+                                for="diagnostico"
+                                value="Diagnóstico:"/>
+
+                        <p:inputTextarea
+                                id="diagnostico"
+                                value="#{consultaBean.consulta.diagnostico}"
+                                rows="3"
+                                placeholder="Ingrese diagnóstico"/>
+
+
+                        <!-- TRATAMIENTO -->
+                        <p:outputLabel
+                                for="tratamiento"
+                                value="Tratamiento:"/>
+
+                        <p:inputTextarea
+                                id="tratamiento"
+                                value="#{consultaBean.consulta.tratamiento}"
+                                rows="3"
+                                placeholder="Ingrese tratamiento"/>
+
+
+                        <!-- OBSERVACIONES -->
+                        <p:outputLabel
+                                for="observaciones"
+                                value="Observaciones:"/>
+
+                        <p:inputTextarea
+                                id="observaciones"
+                                value="#{consultaBean.consulta.observaciones}"
+                                rows="3"
+                                placeholder="Ingrese observaciones"/>
+
+                    </p:panelGrid>
+
+
+                    <!-- GUARDAR -->
+                    <p:commandButton
+                            value="Guardar"
+                            action="#{consultaBean.guardarConsulta()}"
+                            process="@form"
+                            update=":formConsultas:tablaConsultas :formConsultas:messages"
+                            onclick="PF('dlgConsulta').hide();"/>
+
+
+                    <!-- CANCELAR -->
+                    <p:commandButton
+                            value="Cancelar"
+                            type="button"
+                            onclick="PF('dlgConsulta').hide();"
+                            style="margin-left:10px;"/>
+
+                </h:form>
+
+            </p:dialog>
+
+        </main>
+
+    </div>
+
+</h:body>
+
+</html>

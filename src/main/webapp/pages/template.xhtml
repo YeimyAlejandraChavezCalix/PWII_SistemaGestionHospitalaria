@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <title>Sistema de Gestión Hospitalaria - Plantilla</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+</h:head>
+
+<h:body>
+    <div class="app-container">
+        <!-- MENÚ -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h2>🏥 Hospital</h2>
+            </div>
+
+            <p:panelMenu style="width:100%" styleClass="app-menu">
+                <p:submenu label="Menú" icon="fa fa-bars">
+                    <p:menuitem value="Inicio" icon="fa fa-home" outcome="/pages/dashboard" ajax="false"/>
+                    <p:menuitem value="Pacientes" icon="fa fa-users" outcome="/pages/pacientes" ajax="false"/>
+                    <p:menuitem value="Doctores" icon="fa fa-user-md" outcome="/pages/doctores" ajax="false"/>
+                    <p:menuitem value="Especialidades" icon="fa fa-stethoscope" outcome="/pages/especialidades"
+                               rendered="#{loginBean.usuario != null}"/>
+                    <p:menuitem value="Citas" icon="fa fa-calendar" outcome="/pages/citas" ajax="false"/>
+                    <p:menuitem value="Consultas" icon="fa fa-file-medical" outcome="/pages/consultas" ajax="false"/>
+                    <p:menuitem value="Usuarios" icon="fa fa-user-circle" outcome="/pages/usuarios"
+                               rendered="#{loginBean.usuario != null}"/>
+                    <p:separator/>
+                    <p:menuitem value="Cerrar Sesión" icon="fa fa-sign-out" action="#{loginBean.cerrarSesion}" ajax="false"/>
+                </p:submenu>
+            </p:panelMenu>
+
+            <div class="user-info">
+                <p>Usuario: <strong>#{usuarioLogueado.usuario}</strong></p>
+            </div>
+        </nav>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="main-content">
+            <ui:insert name="content"/>
+        </main>
+    </div>
+</h:body>
+</html>
+

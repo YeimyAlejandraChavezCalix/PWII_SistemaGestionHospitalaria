@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"
+                                                           xmlns:h="jakarta.faces.html"
+                                                           xmlns:f="jakarta.faces.core"
+                                                           xmlns:p="http://primefaces.org/ui"><h:head>
+    <title>Citas - Sistema de Gestión Hospitalaria</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+
+<h:body>
+    <div class="app-container">
+
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h2>🏥 Hospital</h2>
+            </div>
+
+            <div class="navbar-menu">
+                <h:link outcome="dashboard" value="Inicio"/>
+                <h:link outcome="pacientes" value="Pacientes"/>
+                <h:link outcome="doctores" value="Doctores"/>
+                <h:link outcome="especialidades" value="Especialidades"/>
+                <h:link outcome="citas" value="Citas"/>
+                <h:link outcome="consultas" value="Consultas"/>
+                <h:link outcome="usuarios" value="Usuarios"/>
+
+                <h:form style="display:inline">
+                    <p:commandLink
+                            action="#{loginBean.cerrarSesion}"
+                            value="Cerrar Sesión"
+                            immediate="true"/>
+                </h:form>
+            </div>
+        </nav>
+
+        <main class="main-content">
+
+            <h1>Gestión de Citas</h1>
+
+            <!-- FORMULARIO PRINCIPAL -->
+            <h:form id="formCitas">
+
+                <p:messages
+                        id="messages"
+                        showDetail="false"
+                        closable="true"/>
+
+                <p:commandButton
+                        value="Nueva Cita"
+                        icon="fa fa-plus"
+                        action="#{citaBean.prepararNuevaCita()}"
+                        onclick="PF('dlgCita').show();"
+                        process="@this"
+                        update="@none"/>
+
+                <!-- TABLA DE CITAS -->
+                <p:dataTable
+                        id="tablaCitas"
+                        value="#{citaBean.citas}"
+                        var="cita"
+                        paginator="true"
+                        rows="10"
+                        styleClass="datatable"
+                        style="margin-top:20px;">
+
+                    <p:column headerText="Paciente">
+                        <h:outputText
+                                value="#{cita.paciente.nombre} #{cita.paciente.apellido}"/>
+                    </p:column>
+
+                    <p:column headerText="Doctor">
+                        <h:outputText
+                                value="#{cita.doctor.nombre} #{cita.doctor.apellido}"/>
+                    </p:column>
+
+                    <p:column headerText="Fecha">
+                        <h:outputText value="#{cita.fecha}"/>
+                    </p:column>
+
+                    <p:column headerText="Hora">
+                        <h:outputText value="#{cita.hora}"/>
+                    </p:column>
+
+                    <p:column headerText="Estado">
+                        <h:outputText value="#{cita.estado}"/>
+                    </p:column>
+
+                    <p:column
+                            headerText="Acciones"
+                            style="text-align:center; width:180px;">
+
+                        <!-- EDITAR -->
+                        <p:commandButton
+                                icon="fa fa-edit"
+                                value="Editar"
+                                process="@this"
+                                update="@form"
+                                action="#{citaBean.prepararEdicionCita(cita)}"
+                                onclick="PF('dlgCita').show();"
+                        style="margin: 3px 0;"/>
+
+                        <!-- DESACTIVAR -->
+                        <p:commandButton
+                                icon="fa fa-trash"
+                                value="Desactivar"
+                                process="@this"
+                                update=":formCitas:tablaCitas :formCitas:messages"
+                                action="#{citaBean.desactivarCita(cita)}"
+                                style="margin-left:5px;"/>
+
+                    </p:column>
+
+                </p:dataTable>
+
+            </h:form>
+
+
+            <!-- ================================================= -->
+            <!-- DIÁLOGO CREAR / EDITAR CITA                      -->
+            <!-- ================================================= -->
+
+            <p:dialog
+                    header="Cita"
+                    widgetVar="dlgCita"
+                    modal="true"
+                    showEffect="fade"
+                    hideEffect="fade"
+                    resizable="false">
+
+                <h:form id="formDialogCita">
+
+                    <p:panelGrid
+                            columns="2"
+                            cellpadding="10">
+
+                        <!-- PACIENTE -->
+                        <p:outputLabel
+                                for="paciente"
+                                value="Paciente:"/>
+
+                        <p:selectOneMenu
+                                id="paciente"
+                                value="#{citaBean.cita.idPaciente}"
+                                required="true"
+                                requiredMessage="Paciente requerido">
+
+                            <f:selectItem
+                                    itemLabel="Seleccione paciente"
+                                    itemValue=""/>
+
+                            <f:selectItems
+                                    value="#{citaBean.pacientes}"
+                                    var="pac"
+                                    itemLabel="#{pac.nombre} #{pac.apellido}"
+                                    itemValue="#{pac.id}"/>
+
+                        </p:selectOneMenu>
+
+
+                        <!-- DOCTOR -->
+                        <p:outputLabel
+                                for="doctor"
+                                value="Doctor:"/>
+
+                        <p:selectOneMenu
+                                id="doctor"
+                                value="#{citaBean.cita.idDoctor}"
+                                required="true"
+                                requiredMessage="Doctor requerido">
+
+                            <f:selectItem
+                                    itemLabel="Seleccione doctor"
+                                    itemValue=""/>
+
+                            <f:selectItems
+                                    value="#{citaBean.doctores}"
+                                    var="doc"
+                                    itemLabel="#{doc.nombre} #{doc.apellido}"
+                                    itemValue="#{doc.id}"/>
+
+                        </p:selectOneMenu>
+
+
+                        <!-- FECHA -->
+                        <p:outputLabel
+                                for="fecha"
+                                value="Fecha:"/>
+
+                        <p:calendar
+                                id="fecha"
+                                value="#{citaBean.cita.fecha}"
+                                pattern="dd/MM/yyyy"
+                                showButtonPanel="true"
+                                required="true"
+                                requiredMessage="Fecha requerida"/>
+
+
+                        <!-- HORA -->
+                        <p:outputLabel
+                                for="hora"
+                                value="Hora (HH:MM):"/>
+
+                        <p:inputText
+                                id="hora"
+                                value="#{citaBean.cita.hora}"
+                                converter="localTimeConverter"
+                                placeholder="HH:MM"
+                                required="true"
+                                requiredMessage="Hora requerida"/>
+
+
+                        <!-- MOTIVO -->
+                        <p:outputLabel
+                                for="motivo"
+                                value="Motivo:"/>
+
+                        <p:inputTextarea
+                                id="motivo"
+                                value="#{citaBean.cita.motivo}"
+                                rows="3"
+                                placeholder="Ingrese motivo de la cita"/>
+
+
+                        <!-- ESTADO -->
+                        <p:outputLabel
+                                for="estado"
+                                value="Estado:"/>
+
+                        <p:selectOneMenu
+                                id="estado"
+                                value="#{citaBean.cita.estado}">
+
+                            <f:selectItem
+                                    itemLabel="PENDIENTE"
+                                    itemValue="PENDIENTE"/>
+
+                            <f:selectItem
+                                    itemLabel="CONFIRMADA"
+                                    itemValue="CONFIRMADA"/>
+
+                            <f:selectItem
+                                    itemLabel="ATENDIDA"
+                                    itemValue="ATENDIDA"/>
+
+                            <f:selectItem
+                                    itemLabel="CANCELADA"
+                                    itemValue="CANCELADA"/>
+
+                        </p:selectOneMenu>
+
+                    </p:panelGrid>
+
+
+                    <!-- GUARDAR -->
+                    <p:commandButton
+                            value="Guardar"
+                            action="#{citaBean.guardarCita()}"
+                            process="@form"
+                            update=":formCitas:tablaCitas :formCitas:messages"
+                            onclick="PF('dlgCita').hide();"/>
+
+
+                    <!-- CANCELAR -->
+                    <p:commandButton
+                            value="Cancelar"
+                            type="button"
+                            onclick="PF('dlgCita').hide();"
+                            style="margin-left:10px;"/>
+
+                </h:form>
+
+            </p:dialog>
+
+        </main>
+
+    </div>
+
+</h:body>
+
+</html>

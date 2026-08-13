@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"
+                                                           xmlns:h="jakarta.faces.html"
+                                                           xmlns:f="jakarta.faces.core"
+                                                           xmlns:p="http://primefaces.org/ui"><h:head>
+    <title>Doctores - Sistema de Gestión Hospitalaria</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+
+<h:body>
+    <div class="app-container">
+
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h2>🏥 Hospital</h2>
+            </div>
+
+            <div class="navbar-menu">
+                <h:link outcome="dashboard" value="Inicio"/>
+                <h:link outcome="pacientes" value="Pacientes"/>
+                <h:link outcome="doctores" value="Doctores"/>
+                <h:link outcome="especialidades" value="Especialidades"/>
+                <h:link outcome="citas" value="Citas"/>
+                <h:link outcome="consultas" value="Consultas"/>
+                <h:link outcome="usuarios" value="Usuarios"/>
+
+                <h:form style="display:inline">
+                    <p:commandLink
+                            action="#{loginBean.cerrarSesion}"
+                            value="Cerrar Sesión"
+                            immediate="true"/>
+                </h:form>
+            </div>
+        </nav>
+
+        <main class="main-content">
+
+            <h1>Gestión de Doctores</h1>
+
+            <h:form id="formDoctores">
+
+                <p:messages
+                        id="messages"
+                        showDetail="false"
+                        closable="true"/>
+
+                <p:commandButton
+                        value="Nuevo Doctor"
+                        icon="fa fa-plus"
+                        action="#{doctorBean.prepararNuevoDoctor()}"
+                        onclick="PF('dlgDoctor').show();"
+                        process="@this"
+                        update="@none"/>
+
+                <p:dataTable
+                        id="tablaDoctores"
+                        value="#{doctorBean.doctores}"
+                        var="doctor"
+                        paginator="true"
+                        rows="10"
+                        styleClass="datatable"
+                        style="margin-top: 20px;">
+
+                    <p:column
+                            headerText="Nombre"
+                            filterBy="#{doctor.nombre}"
+                            sortBy="#{doctor.nombre}">
+                        <h:outputText value="#{doctor.nombre}"/>
+                    </p:column>
+
+                    <p:column
+                            headerText="Apellido"
+                            filterBy="#{doctor.apellido}"
+                            sortBy="#{doctor.apellido}">
+                        <h:outputText value="#{doctor.apellido}"/>
+                    </p:column>
+
+                    <p:column headerText="Identidad">
+                        <h:outputText value="#{doctor.identidad}"/>
+                    </p:column>
+
+                    <p:column headerText="Especialidad">
+                        <h:outputText value="#{doctor.especialidad.nombre}"/>
+                    </p:column>
+
+                    <p:column headerText="Teléfono">
+                        <h:outputText value="#{doctor.telefono}"/>
+                    </p:column>
+
+                    <p:column
+                            headerText="Acciones"
+                            style="text-align:center; width:150px;">
+
+                        <p:commandButton
+                                icon="fa fa-edit"
+                                value="Editar"
+                                update="@form"
+                                process="@this"
+                                action="#{doctorBean.prepararEdicionDoctor(doctor)}"
+                                onclick="PF('dlgDoctor').show();"
+                                style="margin: 3px 0;"/>
+
+                        <p:commandButton
+                                icon="fa fa-trash"
+                                value="Desactivar"
+                                update="@form"
+                                process="@this"
+                                action="#{doctorBean.desactivarDoctor(doctor)}"
+                                style="margin-left:5px;"/>
+
+                    </p:column>
+
+                </p:dataTable>
+
+            </h:form>
+
+
+            <!-- DIÁLOGO CREAR / EDITAR DOCTOR -->
+
+            <p:dialog
+                    header="Doctor"
+                    widgetVar="dlgDoctor"
+                    modal="true"
+                    showEffect="fade"
+                    hideEffect="fade"
+                    resizable="false">
+
+                <h:form id="formDoctorDialog">
+
+                    <p:panelGrid columns="2" cellpadding="10">
+
+                        <p:outputLabel
+                                for="nombre"
+                                value="Nombre:"/>
+
+                        <p:inputText
+                                id="nombre"
+                                value="#{doctorBean.doctor.nombre}"
+                                required="true"
+                                requiredMessage="Nombre requerido"
+                                placeholder="Ingrese nombre"/>
+
+
+                        <p:outputLabel
+                                for="apellido"
+                                value="Apellido:"/>
+
+                        <p:inputText
+                                id="apellido"
+                                value="#{doctorBean.doctor.apellido}"
+                                required="true"
+                                requiredMessage="Apellido requerido"
+                                placeholder="Ingrese apellido"/>
+
+
+                        <p:outputLabel
+                                for="identidad"
+                                value="Identidad:"/>
+
+                        <p:inputText
+                                id="identidad"
+                                value="#{doctorBean.doctor.identidad}"
+                                required="true"
+                                requiredMessage="Identidad requerida"
+                                placeholder="Ingrese identidad"/>
+
+
+                        <p:outputLabel
+                                for="especialidad"
+                                value="Especialidad:"/>
+
+                        <p:selectOneMenu
+                                id="especialidad"
+                                value="#{doctorBean.doctor.idEspecialidad}"
+                                required="true"
+                                requiredMessage="Especialidad requerida">
+
+                            <f:selectItem
+                                    itemLabel="Seleccione especialidad"
+                                    itemValue=""/>
+
+                            <f:selectItems
+                                    value="#{doctorBean.especialidades}"
+                                    var="esp"
+                                    itemLabel="#{esp.nombre}"
+                                    itemValue="#{esp.id}"/>
+
+                        </p:selectOneMenu>
+
+
+                        <p:outputLabel
+                                for="telefono"
+                                value="Teléfono:"/>
+
+                        <p:inputText
+                                id="telefono"
+                                value="#{doctorBean.doctor.telefono}"
+                                placeholder="Ingrese teléfono"/>
+
+
+                        <p:outputLabel
+                                for="correo"
+                                value="Correo:"/>
+
+                        <p:inputText
+                                id="correo"
+                                value="#{doctorBean.doctor.correo}"
+                                type="email"
+                                placeholder="Ingrese correo"/>
+
+                    </p:panelGrid>
+
+
+                    <p:commandButton
+                            value="Guardar"
+                            action="#{doctorBean.guardarDoctor()}"
+                            update=":formDoctores:tablaDoctores :formDoctores:messages"
+                            process="@form"
+                            onclick="PF('dlgDoctor').hide();"/>
+
+                    <p:commandButton
+                            value="Cancelar"
+                            onclick="PF('dlgDoctor').hide();"
+                            type="button"
+                            style="margin-left:10px;"/>
+
+                </h:form>
+
+            </p:dialog>
+
+        </main>
+
+    </div>
+
+</h:body>
+
+</html>
